@@ -8,7 +8,7 @@ description: Understand the BayLeaf Sandbox shared workspace, persistence, previ
 BayLeaf Sandbox is a persistent, isolated workspace where you and an AI agent
 can build, run, and preview projects through a browser. The browser workspace,
 Chat's Lathe tools, and the BayLeaf API operate on the same files and processes.
-OpenChamber supplies the browser interface; OpenCode runs the agent; Daytona
+OpenCode Web supplies the browser interface; OpenCode runs the agent; Daytona
 supplies the underlying Linux sandbox. These are implementation details, not
 separate user workspaces.
 
@@ -25,8 +25,10 @@ elsewhere: their localhost is not this sandbox's localhost.
   public means anyone with the URL can access it. Explicitly choose that scope.
 - `bayleaf_unexpose`: revoke a port's preview without stopping its server.
 - `websearch` and `webfetch`: BayLeaf search and public-page extraction.
-- Before scheduling delayed or recurring work with OpenChamber `schedule.*`,
-  load `bayleaf-scheduling`: persistent task definitions do not keep compute awake.
+- The user can also install OpenChamber on their own computer for a fuller
+  desktop experience with the same OpenCode project instructions and skills.
+- Nothing here runs on a schedule while the sandbox sleeps. Do not promise
+  delayed or recurring work; suggest a calendar reminder or the user's desktop.
 
 Platform credentials are supplied internally. Never print them or the environment,
 enable HTTP tracing, or put platform credentials in tool arguments.
@@ -34,7 +36,7 @@ enable HTTP tracing, or put platform credentials in tool arguments.
 ## Preview a project
 
 Start its web server using the shell, bind to `0.0.0.0`, and select a port in
-3000–9999 except reserved port 3100. Check localhost from inside the sandbox,
+3000–9999 not used by a managed app. Check localhost from inside the sandbox,
 then call `bayleaf_expose`. Give the user the returned HTTPS URL, not localhost
 or a raw provider proxy URL. Private URLs require owner login. Re-exposing the
 same port replaces its preview. Stop the server separately when finished.

@@ -29,9 +29,9 @@ Tested with OpenCode 2.0.23.
   checkpoints and mapping HTTP 410 to replay/resynchronization guidance. It does
   not start a background watcher. Live SSE and bulk export remain explicitly
   requested script/API workflows described in the inbox skill.
-- Registers environment guidance plus scheduling-lifecycle and inbox skills
-  directly from `skills/`. Scheduling remains OpenChamber's tool surface, not a
-  plugin tool.
+- Registers environment guidance plus inbox and Rooms skills directly from
+  `skills/`. The OpenChamber scheduling skill was removed with hosted
+  OpenChamber (2026-11-28); OpenCode Web has no scheduler.
 
 The managed environment supplies `BAYLEAF_API_KEY`, `BAYLEAF_OPENCODE_URL`
 and `OPENCODE_PASSWORD`. Search and extraction use BayLeaf's plaintext web

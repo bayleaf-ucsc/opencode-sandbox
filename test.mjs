@@ -11,7 +11,7 @@ test('deliberate shared MCP setup removes only overlapping tools and recipe skil
   const f = fixture(); await plugin.setup(f.ctx);
   assert.deepEqual([...f.tools.keys()].sort(), ['bayleaf_directory','bayleaf_inbox_delete_message',
     'bayleaf_inbox_destroy','bayleaf_inbox_save','bayleaf_usage','bayleaf_whoami','webfetch']);
-  assert.deepEqual([...f.skills.keys()], ['bayleaf-scheduling']);
+  assert.deepEqual([...f.skills.keys()], []);
   assert.ok(f.providers.has('bayleaf'));
   delete process.env.BAYLEAF_SHARED_MCP;
 }));
@@ -152,7 +152,7 @@ test('package registers familiar tools and canonical skills with real helper pat
   assert.deepEqual([...f.tools.keys()].sort(), ['bayleaf_directory','bayleaf_expose','bayleaf_inbox_archive','bayleaf_inbox_create',
     'bayleaf_inbox_delete_message','bayleaf_inbox_destroy','bayleaf_inbox_events','bayleaf_inbox_lifetime','bayleaf_inbox_limits','bayleaf_inbox_messages','bayleaf_inbox_read',
     'bayleaf_inbox_save','bayleaf_inboxes','bayleaf_unexpose','bayleaf_usage','bayleaf_whoami','webfetch']);
-  assert.deepEqual([...f.skills.keys()].sort(), ['bayleaf-inboxes', 'bayleaf-sandboxes', 'bayleaf-scheduling']);
+  assert.deepEqual([...f.skills.keys()].sort(), ['bayleaf-inboxes', 'bayleaf-sandboxes']);
   for (const skill of f.skills.values()) {
     assert.equal(skill.name, skill.id);
     assert.match(skill.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -290,7 +290,7 @@ test('exposure permissions distinguish access scope; output strips provider data
   assert.equal(calls.at(-1).options.method,'DELETE');
   assert.equal(new URL(calls.at(-1).url).pathname,'/sandbox/expose/8000');
   const before=f.calls.length;
-  await assert.rejects(()=>f.tools.get('bayleaf_expose').execute({port:3100},context),/reserved/);
+  await assert.rejects(()=>f.tools.get('bayleaf_expose').execute({port:2999},context),/3000 to 9999/);
   assert.equal(f.calls.length,before);
 }));
 
@@ -345,7 +345,7 @@ test('Inboxes default off: no tools, skill, indirect advertising or startup netw
     else process.env.BAYLEAF_INBOXES_ENABLED = value;
     const f = fixture(); await plugin.setup(f.ctx);
     assert.deepEqual([...f.tools.keys()].sort(), ['bayleaf_directory','bayleaf_expose','bayleaf_unexpose','bayleaf_usage','bayleaf_whoami','webfetch']);
-    assert.deepEqual([...f.skills.keys()].sort(), ['bayleaf-sandboxes','bayleaf-scheduling']);
+    assert.deepEqual([...f.skills.keys()].sort(), ['bayleaf-sandboxes']);
     assert.ok(!JSON.stringify([...f.skills.values()]).includes('bayleaf-inbox'));
   }
 }));

@@ -146,8 +146,7 @@ subscription supervisor. Bulk export/HAR remains direct API/scripts, no export t
 Nothing arrives as a notification and no agent wakes when mail arrives. Check only
 when the user asks. Do not write polling loops, background watchers or scheduled
 tasks that repeatedly check an inbox unless the user explicitly asks for one and
-understands that each run spends sandbox time and that sleeping sandboxes miss runs
-(load `bayleaf-scheduling` first).
+understands that each run spends sandbox time and that sleeping sandboxes miss runs.
 
 ## Storage, retention and limits
 

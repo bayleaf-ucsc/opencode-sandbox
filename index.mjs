@@ -355,8 +355,8 @@ function saveSink(destination, overwrite) {
 }
 
 function portCheck(port) {
-  if (!Number.isInteger(port) || port < 3000 || port > 9999 || port === 3100) {
-    throw new Error('Use a port from 3000 to 9999, excluding reserved port 3100');
+  if (!Number.isInteger(port) || port < 3000 || port > 9999) {
+    throw new Error('Use a port from 3000 to 9999');
   }
 }
 
@@ -458,7 +458,7 @@ export default {
           return result(select(await post(`/directory/${cruzid}`, undefined, context.signal, 30, 'GET', { kind: 'directory' }),
             ['cruzid', 'name', 'title', 'email', 'phone', 'details', 'links', 'source_url']));
         } });
-      const port = { type: 'integer', minimum: 3000, maximum: 9999, description: 'Server port; 3100 is reserved.' };
+      const port = { type: 'integer', minimum: 3000, maximum: 9999, description: 'Server port; ports used by managed apps are rejected.' };
       editor.add({ name: 'bayleaf_expose', options: { codemode: false },
         description: 'Expose a running BayLeaf Sandbox web server. Bind the server to 0.0.0.0 first. Private access requires owner login; public access makes the URL available to anyone. Optional upstream_headers inject fixed application headers on HTTP and WebSocket requests in either access mode. Public visitors can use injected credentials. Never supply platform keys. Replaces the preview for this port. Returns a shareable HTTPS URL and expiry.',
         input: { type: 'object', properties: { port, access: { type: 'string', enum: ['private','public'], default: 'private' },
