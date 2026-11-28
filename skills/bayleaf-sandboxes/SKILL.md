@@ -57,14 +57,14 @@ qualify the app's trusted-peer and alternate-route boundary separately.
 
 ## Persistence and budgets
 
-- Files and agent histories persist. Processes do not survive sleep. Deleting
-  the sandbox destroys its files and histories.
+- Files and agent histories persist. A pause preserves processes but suspends
+  execution until resume. Deleting the sandbox destroys its files and histories.
 - Private browser links last up to 24 hours. There is no work-session extension
   or end-session action. If a link expires or the sandbox sleeps, return to
-  https://api.bayleaf.dev/ to resume. Link expiry does not stop applications.
-  New sandboxes stop after 1 hour idle and archive after 24 hours stopped;
-  sandbox data is reaped after 90 days without recorded activity. Passive
-  status checks do not keep compute awake.
+  https://sandbox.bayleaf.dev/ to reopen it. Link expiry does not stop applications.
+  Workspaces pause after one idle hour. The daily sweep deletes eligible paused
+  or stopped workspaces after 30 days of recorded inactivity. Passive status
+  checks do not keep compute awake.
 - Budgets are shared with the owner's other clients. Dollars and request counts
   are different units. Null is unknown, not unlimited or zero. Use response
   timestamps/reset fields; lifetime usage is not today's usage.

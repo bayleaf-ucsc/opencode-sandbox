@@ -14,14 +14,14 @@ not shell cron, background sleeps, or guessed tool arguments.
 This is an inactivity-managed workspace, not an always-on scheduler:
 
 - Task definitions live on this sandbox's filesystem. They normally survive
-  **Restart interface**, sleep/resume, and archive/rehydration of the same
-  sandbox. They do not automatically transfer to a replacement sandbox.
-- Tasks execute only while OpenChamber is running. Closing a browser tab does
-  not stop its server, but sandbox sleep does. Schedules cannot wake it.
-- New sandboxes stop after about 1 hour idle and archive after 24 hours stopped.
-  Existing machines can have different settings. BayLeaf deletes stopped or
-  archived sandboxes after 90 days of recorded inactivity; owner deletion can
-  happen sooner. Deletion loses local schedules as well as files and histories.
+  **Restart interface** and pause/resume of the same sandbox. They do not
+  automatically transfer to a replacement sandbox.
+- Tasks execute only while OpenChamber can run. Closing a browser tab leaves
+  its server running. Pausing the workspace suspends its processes until resume.
+  Schedules cannot wake it or guarantee execution of anything due while paused.
+- Workspaces pause after one idle hour. BayLeaf's daily sweep deletes eligible
+  paused or stopped workspaces after 30 days of recorded inactivity. Owner
+  deletion can happen sooner. Deletion removes local schedules, files, and histories.
 - Missed runs are **not replayed** when OpenChamber starts again. Recurring tasks
   advance to a future occurrence. A missed one-time task can remain enabled
   without a future run: enabled does not mean it will execute.
