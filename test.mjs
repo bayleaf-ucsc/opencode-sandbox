@@ -218,6 +218,18 @@ test('owner keys only, cancellation, and bounded responses', () => run(async () 
   await assert.rejects(() => f.providers.get('bayleaf').execute({query:'test'},context), /too large/);
 }));
 
+test('Daytona v2 placeholder reaches only the expected BayLeaf request unchanged', () => run(async () => {
+  const f = fixture(); await plugin.setup(f.ctx);
+  process.env.BAYLEAF_API_KEY = 'dtns_synthetic_v2';
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://api.bayleaf.dev/web/search');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.headers.Authorization, 'Bearer dtns_synthetic_v2');
+    return Response.json({ results: [] });
+  };
+  await f.providers.get('bayleaf').execute({query:'test'}, context);
+}));
+
 test('V1 and credential-bearing target URLs are rejected', () => run(async () => {
   const f = fixture(); await plugin.setup(f.ctx);
   await assert.rejects(() => plugin.setup({...f.ctx,app:{version:'1.9'}}), /V2/);

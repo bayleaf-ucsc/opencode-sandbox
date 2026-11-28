@@ -24,7 +24,7 @@ const ERRORS = { inbox: INBOX_ERRORS, directory: DIRECTORY_ERRORS };
 // the API's owner facade; inbox content is stored there, outside the ZDR boundary.
 async function post(path, body, signal, timeout = 30, method = 'POST', { kind = 'web', sink } = {}) {
   const key = process.env.BAYLEAF_API_KEY;
-  const placeholder = /^dtn_secret_[A-Za-z0-9_-]+$/.test(key ?? '');
+  const placeholder = /^(?:dtn_secret_|dtns_)[A-Za-z0-9_-]+$/.test(key ?? '');
   if (!placeholder && (!key?.startsWith('sk-bayleaf-') || key.startsWith('sk-bayleaf-grant-'))) {
     throw new Error('BayLeaf owner credential unavailable');
   }
