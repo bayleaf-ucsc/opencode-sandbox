@@ -9,6 +9,10 @@ Tested with OpenCode 2.0.23.
 - Adds `bayleaf_usage`, `bayleaf_whoami`, `bayleaf_directory`, `bayleaf_expose`, and
   `bayleaf_unexpose`. Read-only inspection has no lifecycle effects; preview
   mutations request permission with port and access scope as the resource.
+- Adds `bayleaf_sandbox_pause` and `bayleaf_sandbox_stop` over the API's owner
+  standby routes, using the sandbox's own credential (which may act only on its
+  own machine). Each requests permission with `pause` or `stop` as the resource.
+  Either call freezes or ends the calling agent, so its result may never arrive.
 - Adds BayLeaf Inboxes tools over the API's `/inboxes` owner facade. Reads need
   no approval: `bayleaf_inboxes`, `bayleaf_inbox_messages` (list/search),
   `bayleaf_inbox_read` (metadata and extracted text in

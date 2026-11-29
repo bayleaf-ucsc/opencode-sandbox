@@ -151,7 +151,7 @@ test('package registers familiar tools and canonical skills with real helper pat
   const f = fixture(); await plugin.setup(f.ctx);
   assert.deepEqual([...f.tools.keys()].sort(), ['bayleaf_directory','bayleaf_expose','bayleaf_inbox_archive','bayleaf_inbox_create',
     'bayleaf_inbox_delete_message','bayleaf_inbox_destroy','bayleaf_inbox_events','bayleaf_inbox_lifetime','bayleaf_inbox_limits','bayleaf_inbox_messages','bayleaf_inbox_read',
-    'bayleaf_inbox_save','bayleaf_inboxes','bayleaf_unexpose','bayleaf_usage','bayleaf_whoami','webfetch']);
+    'bayleaf_inbox_save','bayleaf_inboxes','bayleaf_sandbox_pause','bayleaf_sandbox_stop','bayleaf_unexpose','bayleaf_usage','bayleaf_whoami','webfetch']);
   assert.deepEqual([...f.skills.keys()].sort(), ['bayleaf-inboxes', 'bayleaf-sandboxes']);
   for (const skill of f.skills.values()) {
     assert.equal(skill.name, skill.id);
@@ -294,6 +294,25 @@ test('exposure permissions distinguish access scope; output strips provider data
   assert.equal(f.calls.length,before);
 }));
 
+test('standby asks permission per verb, posts the owner route, and denial never reaches the API', () => run(async () => {
+  for (const action of ['pause', 'stop']) {
+    const denied = fixture('deny'); globalThis.fetch = denied.fetcher; await plugin.setup(denied.ctx);
+    await assert.rejects(() => denied.tools.get('bayleaf_sandbox_' + action).execute({}, context), /denied/);
+    assert.ok(denied.calls.every(c => String(c.url).startsWith('http:')), 'no API call after denial');
+    const f = fixture(); await plugin.setup(f.ctx); const calls = [];
+    globalThis.fetch = async (url, options) => {
+      if (String(url).startsWith('http:')) return f.fetcher(url, options);
+      calls.push({ url, options });
+      return Response.json({ id: 'sbx_fixture', state: action === 'stop' ? 'stopped' : 'paused', changed: true, debug: secret });
+    };
+    const output = JSON.parse((await f.tools.get('bayleaf_sandbox_' + action).execute({}, context)).content);
+    assert.deepEqual(output, { id: 'sbx_fixture', state: action === 'stop' ? 'stopped' : 'paused', changed: true });
+    assert.deepEqual(f.calls.map(c => JSON.parse(c.options.body).resources), [[action]]);
+    assert.equal(calls.length, 1); assert.equal(calls[0].options.method, 'POST');
+    assert.equal(new URL(calls[0].url).pathname, '/sandbox/' + action);
+  }
+}));
+
 test('denied exposure never changes server state; malformed URLs never reach output', () => run(async () => {
   const denied=fixture('deny');globalThis.fetch=denied.fetcher;await plugin.setup(denied.ctx);
   await assert.rejects(()=>denied.tools.get('bayleaf_expose').execute({port:8000},context),/denied/);
@@ -344,7 +363,7 @@ test('Inboxes default off: no tools, skill, indirect advertising or startup netw
     if (value === undefined) delete process.env.BAYLEAF_INBOXES_ENABLED;
     else process.env.BAYLEAF_INBOXES_ENABLED = value;
     const f = fixture(); await plugin.setup(f.ctx);
-    assert.deepEqual([...f.tools.keys()].sort(), ['bayleaf_directory','bayleaf_expose','bayleaf_unexpose','bayleaf_usage','bayleaf_whoami','webfetch']);
+    assert.deepEqual([...f.tools.keys()].sort(), ['bayleaf_directory','bayleaf_expose','bayleaf_sandbox_pause','bayleaf_sandbox_stop','bayleaf_unexpose','bayleaf_usage','bayleaf_whoami','webfetch']);
     assert.deepEqual([...f.skills.keys()].sort(), ['bayleaf-sandboxes']);
     assert.ok(!JSON.stringify([...f.skills.values()]).includes('bayleaf-inbox'));
   }
