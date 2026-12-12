@@ -442,9 +442,10 @@ export default {
       } };
       const empty = { type: 'object', properties: {}, additionalProperties: false };
       editor.add({ name: 'bayleaf_usage', options: { codemode: false },
-        description: 'Read BayLeaf account budgets and remaining allowances. Read-only: does not provision keys or spend inference credits. Unknown balances are not zero.',
+        description: 'Read the owner\'s BayLeaf inference allowance. When present, meters is the enforced dollar allowance shared by Standard and Sealed: session (5 hours from the first request; started_at null means the next request starts it) and weekly (resets Monday 00:00 Pacific); budgets then hold provider circuit breakers, not limits. meters: null means the allowance is unknown right now: do not read budgets as limits then. Only when meters is absent are budgets the limits, skipping any with enforced false. Costs settle after each response, so used can pass limit; estimated_usd, when present, is estimated rather than measured. resets counts allowance resets the owner can redeem on the API dashboard. Dollars are allowance units, not a bill. Read-only: spends no allowance. null or missing values are unknown, not zero or unlimited.',
         input: empty, execute: async (_, context) => result(select(
-          await post('/usage', undefined, context.signal, 30, 'GET'), ['observed_at', 'budgets'])) });
+          await post('/usage', undefined, context.signal, 30, 'GET'),
+          ['observed_at', 'meters', 'resets', 'estimated_usd', 'budgets'])) });
       editor.add({ name: 'bayleaf_whoami', options: { codemode: false },
         description: 'Identify the person this sandbox works for: their UCSC account email and the credential kind (key or sandbox). Read-only, no side effects. Follow with bayleaf_directory on the part before @ for their title, department and more.',
         input: empty, execute: async (_, context) => result(select(
