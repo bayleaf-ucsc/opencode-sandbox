@@ -250,6 +250,29 @@ test('usage only reads its fixed route and omits unexpected fields', () => run(a
   await assert.rejects(()=>f.tools.get('bayleaf_usage').execute({},context),/Unexpected/);
 }));
 
+test('usage passes through dollar meters and resets, and still reads budgets alone', () => run(async () => {
+  const f=fixture();await plugin.setup(f.ctx);
+  // Today's production (allowances off): budgets only.
+  const budgets=[{provider:'openrouter',unit:'usd',status:'available',period:'daily',used:0.5,limit:5,remaining:4.5,resets_at:'2026-12-12T00:00:00.000Z'}];
+  globalThis.fetch=async()=>Response.json({observed_at:'now',budgets});
+  assert.deepEqual(JSON.parse((await f.tools.get('bayleaf_usage').execute({},context)).content),{observed_at:'now',budgets});
+  // Allowances on (bayleaf#194): meters, resets and estimated_usd pass through.
+  const body={observed_at:'now',budgets:[{...budgets[0],provider:'sealed',unit:'requests',enforced:false}],
+    meters:{session:{unit:'usd',used:0,limit:7.5,status:'ok',started_at:null,resets_at:null},
+      weekly:{unit:'usd',used:2,limit:25,status:'ok',resets_at:'2026-12-14T08:00:00.000Z'}},
+    resets:{available:1,next_expiry:'2026-12-20T08:00:00.000Z'},estimated_usd:0.02,reasons:['hidden']};
+  globalThis.fetch=async()=>Response.json(body);
+  const usage=JSON.parse((await f.tools.get('bayleaf_usage').execute({},context)).content);
+  const {reasons,...expected}=body;
+  assert.deepEqual(usage,expected);
+  // Unreadable meters stay null (unknown), not dropped.
+  globalThis.fetch=async()=>Response.json({observed_at:'now',budgets,meters:null});
+  assert.deepEqual(JSON.parse((await f.tools.get('bayleaf_usage').execute({},context)).content),{observed_at:'now',meters:null,budgets});
+  // The description tells agents how to read both shapes.
+  const {description}=f.tools.get('bayleaf_usage');
+  for(const phrase of ['meters: null means the allowance is unknown','enforced false','not a bill'])assert.ok(description.includes(phrase),phrase);
+}));
+
 test('whoami and directory read fixed GET routes, strip extra fields, and explain statuses', () => run(async () => {
   const f=fixture();await plugin.setup(f.ctx);const calls=[];let status=200;
   globalThis.fetch=async(url,options)=>{

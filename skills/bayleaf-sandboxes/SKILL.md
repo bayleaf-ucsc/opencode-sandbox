@@ -1,6 +1,6 @@
 ---
 name: bayleaf-sandboxes
-description: Understand the BayLeaf Sandbox shared workspace, persistence, previews, budgets, privacy, and connections to Chat and the API. Use when environment context is needed beyond tool descriptions.
+description: Understand the BayLeaf Sandbox shared workspace, persistence, previews, allowances, privacy, and connections to Chat and the API. Use when environment context is needed beyond tool descriptions.
 ---
 
 # BayLeaf Sandbox
@@ -17,7 +17,7 @@ elsewhere: their localhost is not this sandbox's localhost.
 
 ## Use the tools directly
 
-- `bayleaf_usage`: current budgets and allowances, without spending inference.
+- `bayleaf_usage`: the owner's current inference allowance, without spending any.
 - `bayleaf_whoami`: the UCSC account email of the person this sandbox works for.
 - `bayleaf_directory`: one public campus directory entry by CruzID (no search;
   daily cap; look people up only when the task needs it).
@@ -63,7 +63,7 @@ arguments remain in agent history and applications may reflect them. Header
 assertions alone neither identify visitors nor prevent direct-upstream spoofing:
 qualify the app's trusted-peer and alternate-route boundary separately.
 
-## Persistence and budgets
+## Persistence and allowances
 
 - Files and agent histories persist. A pause preserves processes but suspends
   execution until the sandbox wakes; a stop ends processes but keeps files.
@@ -75,10 +75,21 @@ qualify the app's trusted-peer and alternate-route boundary separately.
   even while in use. The daily sweep deletes eligible paused
   or stopped workspaces after 30 days of recorded inactivity. Passive status
   checks do not keep compute awake.
-- Budgets are shared with the owner's other clients. Dollars and request counts
-  are different units. Null is unknown, not unlimited or zero. Use response
-  timestamps/reset fields; lifetime usage is not today's usage.
-- A Sealed allowance does not mean this agent uses Sealed. The normal configured
+- The inference allowance is shared with the owner's other clients. When
+  `bayleaf_usage` returns `meters`, those are the limits: one dollar allowance
+  shared by Standard and Sealed, with a 5-hour `session` (opened by the first
+  request; `started_at: null` means the next request starts it) and a `weekly`
+  meter resetting Monday 00:00 Pacific. Its `budgets` are then provider circuit
+  breakers, and `enforced: false` marks one that limits nothing.
+  `meters: null` means the allowance is unknown right now; do not fall back to
+  `budgets` then. Only when `meters` is absent are `budgets` the limits, in
+  dollars or request counts, skipping any with `enforced: false`. Costs settle
+  after each response, so `used` can pass `limit`; `estimated_usd`, when
+  present, is an estimate rather than a measured cost. `resets`
+  counts allowance resets the owner can redeem on the API dashboard. Dollars are
+  allowance units, not a bill. Null is unknown, not unlimited or zero. Use the
+  reset fields, never assume a daily or midnight reset.
+- An allowance covering Sealed does not mean this agent uses Sealed. The normal configured
   provider uses the standard plaintext inference lane with ZDR providers.
 - Sandbox files, histories, and credentials deliberately persist. This storage
   is not zero-operator-access storage.
